@@ -1,0 +1,41 @@
+<section class="intro">
+  <div>
+    <h1>Artículos del campus</h1>
+    <p>Encuentra libros, materiales y accesorios para recibir o intercambiar.</p>
+  </div>
+</section>
+
+<section class="filters" aria-label="Filtrar publicaciones">
+  <label>Buscar
+    <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Libro, calculadora, categoría">
+  </label>
+  <label>Modalidad
+    <select [ngModel]="mode()" (ngModelChange)="mode.set($event)">
+      <option value="">Todas</option>
+      <option value="DONACION">Donación</option>
+      <option value="INTERCAMBIO">Intercambio</option>
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" [ngModel]="availableOnly()" (ngModelChange)="availableOnly.set($event)"> Solo disponibles</label>
+</section>
+
+@if (loading()) {
+  <p role="status">Cargando publicaciones…</p>
+} @else if (error()) {
+  <p role="alert" class="error">{{ error() }}</p>
+  <button class="secondary" type="button" (click)="load()">Reintentar</button>
+} @else {
+  <p class="muted">{{ results().length }} publicaciones</p>
+  <div class="catalog">
+    @for (item of results(); track item.id) {
+      <article class="listing">
+        <p class="muted">{{ item.categoria }} · {{ item.modalidad === 'DONACION' ? 'Donación' : 'Intercambio' }}</p>
+        <h2>{{ item.titulo }}</h2>
+        <p>{{ item.descripcion }}</p>
+        <p class="muted">{{ item.propietario }} · {{ item.estado.toLowerCase() }}</p>
+      </article>
+    } @empty {
+      <p>No encontramos artículos con esos filtros.</p>
+    }
+  </div>
+}
