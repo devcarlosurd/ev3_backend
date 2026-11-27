@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+// Describe los datos y estados que consume el catálogo.
 export type Publication = {
   id: number;
   titulo: string;
@@ -14,6 +15,7 @@ export type Publication = {
   propietario: string;
 };
 
+// Tipa la cuenta y el JWT que devuelve el login.
 export type Account = {
   id: number;
   nombre: string;
@@ -22,6 +24,7 @@ export type Account = {
   estado: 'ACTIVO' | 'INACTIVO';
 };
 export type Session = { token: string; usuario: Account };
+// Incluye el estado y los IDs de los participantes de la solicitud.
 export type ItemRequest = {
   id: number;
   publicacionId: number;
@@ -33,6 +36,7 @@ export type ItemRequest = {
   fechaSolicitud: string;
   estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'CANCELADA';
 };
+// La fecha de entrega puede ser nula mientras está pendiente.
 export type Delivery = {
   id: number;
   publicacionId: number;
@@ -47,6 +51,7 @@ export type Delivery = {
 };
 const storageKey = 'reuse-campus.session';
 
+// Recupera la sesión al recargar la misma pestaña.
 function savedSession(): Session | null {
   try {
     const session = JSON.parse(sessionStorage.getItem(storageKey) || 'null') as Session | null;
@@ -60,8 +65,10 @@ function savedSession(): Session | null {
 export class Api {
   private readonly http = inject(HttpClient);
   private readonly current = signal<Session | null>(savedSession());
+  // Expone la señal de sesión en modo lectura.
   readonly session = this.current.asReadonly();
 
+  // Actualiza la señal y la copia de sessionStorage.
   setSession(value: Session | null) {
     this.current.set(value);
     if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
@@ -71,11 +78,13 @@ export class Api {
   async call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const token = this.session()?.token;
     try {
+      // Convierte la respuesta observable de HttpClient en una promesa.
       return await firstValueFrom(this.http.request<T>(method, '/api' + path, {
         body,
         headers: token ? { Authorization: 'Bearer ' + token } : undefined,
       }));
     } catch (error) {
+      // Un 401 protegido limpia solo la sesión que envió ese token.
       if (error instanceof HttpErrorResponse && error.status === 401 && token && !path.startsWith('/auth/login')) {
         if (this.session()?.token === token) this.setSession(null);
       }
@@ -88,6 +97,7 @@ export class Api {
   }
 }
 
+// Traduce fallos de conexión y mensajes de la API para mostrarlos en pantalla.
 export function message(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0 || error.status === 502 || error.status === 504) return 'No pudimos conectar con la API. Comprueba que esté en ejecución.';

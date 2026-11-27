@@ -8,6 +8,7 @@ test('solo el propietario acepta, reserva, rechaza otras pendientes y crea una e
   const first = createRequest(db, 1, 2, 'Primera');
   const second = createRequest(db, 1, 3, 'Segunda');
   assert.throws(() => decideRequest(db, first.id, 2, 'ACEPTADA'), { status: 403 });
+  // Aceptar deja una única solicitud aceptada y genera la entrega pendiente.
   const decided = decideRequest(db, first.id, 1, 'ACEPTADA');
   assert.equal(decided.estado, 'ACEPTADA');
   assert.equal(decided.estadoPublicacion, 'RESERVADA');
@@ -25,16 +26,19 @@ test('si falla crear la entrega, SQLite revierte toda la reserva', t => {
   const db = fixture(t);
   const first = createRequest(db, 1, 2, 'Primera');
   createRequest(db, 1, 3, 'Segunda');
+  // Simula un error al insertar la entrega.
   db.exec(`
     CREATE TRIGGER fallo_entrega BEFORE INSERT ON entregas BEGIN
       SELECT RAISE(ABORT, 'fallo simulado');
     END
   `);
+  // Comprueba que el fallo revierta publicación y solicitudes.
   assert.throws(() => decideRequest(db, first.id, 1, 'ACEPTADA'), /fallo simulado/);
   assert.equal(db.prepare('SELECT estado FROM publicaciones WHERE id = 1').get().estado, 'DISPONIBLE');
   assert.deepEqual(db.prepare('SELECT estado FROM solicitudes ORDER BY id').all().map(item => item.estado), ['PENDIENTE', 'PENDIENTE']);
 });
 
+// Rechazar deja el artículo disponible y no crea entrega.
 test('rechazar una solicitud mantiene la publicación disponible', t => {
   const db = fixture(t);
   const first = createRequest(db, 1, 2, 'Primera');

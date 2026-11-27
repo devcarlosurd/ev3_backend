@@ -1,18 +1,22 @@
 <section class="intro"><h1>Mi cuenta</h1></section>
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 @if (success()) { <p class="success" role="status">{{ success() }}</p> }
+<!-- Con sesión se muestra el perfil. -->
 @if (api.session(); as current) {
+  <!-- ngForm permite deshabilitar el envío si el formulario es inválido. -->
   <form class="panel stack narrow" #profile="ngForm" (ngSubmit)="saveProfile()">
     <p>{{ current.usuario.correo }} · {{ current.usuario.rol === 'ADMINISTRADOR' ? 'Administrador' : 'Usuario' }}</p>
     <label>Nombre <input name="profileName" [(ngModel)]="profileName" required minlength="2" maxlength="100" autocomplete="name"></label>
     <button [disabled]="busy() || profile.invalid">Actualizar perfil</button>
   </form>
+  <!-- El listado y los controles de cuentas se muestran al administrador. -->
   @if (current.usuario.rol === 'ADMINISTRADOR') {
     <section class="panel">
       <h2>Usuarios del campus</h2>
       @for (user of users(); track user.id) {
         <div class="admin-user">
           <span>{{ user.nombre }} · {{ user.correo }} · {{ user.estado.toLowerCase() }}</span>
+          <!-- Solo las cuentas de usuario muestran el botón de moderación. -->
           @if (user.rol === 'USUARIO') {
             <button type="button" class="secondary" [disabled]="busy()" (click)="changeState(user)">
               {{ user.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
@@ -23,6 +27,7 @@
     </section>
   }
 } @else {
+  <!-- Un formulario sirve para ingresar o registrar según el modo. -->
   <form class="panel stack narrow" #form="ngForm" (ngSubmit)="enter()">
     <h2>{{ registering() ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
     @if (registering()) {

@@ -14,18 +14,22 @@ export class Catalog implements OnInit {
   readonly error = signal('');
   readonly query = signal('');
   readonly mode = signal('');
+  // Activa por defecto el filtro de artículos disponibles.
   readonly availableOnly = signal(true);
+  // computed rehace el filtro al cambiar los artículos o los controles.
   readonly results = computed(() => {
     const term = this.query().trim().toLocaleLowerCase('es');
     return this.items().filter(item =>
       (!this.availableOnly() || item.estado === 'DISPONIBLE') &&
       (!this.mode() || item.modalidad === this.mode()) &&
+      // Busca el texto en el título, la categoría y la descripción.
       [item.titulo, item.categoria, item.descripcion].some(text => text.toLocaleLowerCase('es').includes(term)),
     );
   });
 
   ngOnInit() { void this.load(); }
 
+  // Consulta el catálogo y actualiza los estados de carga y error.
   async load() {
     this.loading.set(true);
     this.error.set('');

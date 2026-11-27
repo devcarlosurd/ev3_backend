@@ -1,3 +1,4 @@
+-- Correo único sin distinguir mayúsculas. El rol predeterminado es USUARIO.
 CREATE TABLE IF NOT EXISTS usuarios (
   id INTEGER PRIMARY KEY,
   nombre TEXT NOT NULL,
@@ -7,6 +8,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   estado TEXT NOT NULL DEFAULT 'ACTIVO' CHECK (estado IN ('ACTIVO', 'INACTIVO'))
 ) STRICT;
 
+-- Cada artículo pertenece a un usuario y tiene modalidad y estado.
 CREATE TABLE IF NOT EXISTS publicaciones (
   id INTEGER PRIMARY KEY,
   titulo TEXT NOT NULL,
@@ -19,6 +21,7 @@ CREATE TABLE IF NOT EXISTS publicaciones (
   UNIQUE (id, usuarioId)
 ) STRICT;
 
+-- Relaciona al solicitante con el artículo y conserva el mensaje.
 CREATE TABLE IF NOT EXISTS solicitudes (
   id INTEGER PRIMARY KEY,
   publicacionId INTEGER NOT NULL REFERENCES publicaciones(id),
@@ -29,14 +32,18 @@ CREATE TABLE IF NOT EXISTS solicitudes (
   UNIQUE (id, publicacionId, solicitanteId)
 ) STRICT;
 
+-- Solo una solicitud pendiente por usuario y publicación.
 CREATE UNIQUE INDEX IF NOT EXISTS solicitud_pendiente_unica
   ON solicitudes(publicacionId, solicitanteId) WHERE estado = 'PENDIENTE';
+-- Una publicación admite una sola solicitud aceptada.
 CREATE UNIQUE INDEX IF NOT EXISTS solicitud_aceptada_unica
   ON solicitudes(publicacionId) WHERE estado = 'ACEPTADA';
+-- Estos índices agilizan búsquedas por publicación, solicitante y propietario.
 CREATE INDEX IF NOT EXISTS solicitudes_publicacion ON solicitudes(publicacionId);
 CREATE INDEX IF NOT EXISTS solicitudes_solicitante ON solicitudes(solicitanteId);
 CREATE INDEX IF NOT EXISTS publicaciones_propietario ON publicaciones(usuarioId);
 
+-- Una entrega por publicación y por solicitud.
 CREATE TABLE IF NOT EXISTS entregas (
   id INTEGER PRIMARY KEY,
   publicacionId INTEGER NOT NULL UNIQUE,
@@ -47,7 +54,9 @@ CREATE TABLE IF NOT EXISTS entregas (
   fechaEntrega TEXT,
   estado TEXT NOT NULL DEFAULT 'PENDIENTE' CHECK (estado IN ('PENDIENTE', 'COMPLETADA')),
   CHECK (propietarioId <> receptorId),
+  -- Solo una entrega completada tiene fecha de entrega.
   CHECK ((estado = 'PENDIENTE' AND fechaEntrega IS NULL) OR (estado = 'COMPLETADA' AND fechaEntrega IS NOT NULL)),
+  -- Las claves compuestas vinculan a los participantes con la publicación y la solicitud correctas.
   FOREIGN KEY (publicacionId, propietarioId) REFERENCES publicaciones(id, usuarioId),
   FOREIGN KEY (solicitudId, publicacionId, receptorId) REFERENCES solicitudes(id, publicacionId, solicitanteId)
 ) STRICT;

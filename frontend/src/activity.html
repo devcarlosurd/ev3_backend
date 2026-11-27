@@ -5,6 +5,7 @@
 @if (accountId()) {
   <section class="panel">
     <h2>Mis publicaciones</h2>
+    <!-- track usa el ID para identificar cada publicación en la lista. -->
     @for (item of publications(); track item.id) {
       <p><a [routerLink]="['/publicaciones', item.id]">{{ item.titulo }}</a> · {{ item.estado.toLowerCase() }}</p>
     } @empty { <p>Todavía no has publicado artículos.</p> }
@@ -16,6 +17,7 @@
         <h3><a [routerLink]="['/publicaciones', request.publicacionId]">{{ request.titulo }}</a></h3>
         <p class="muted">{{ request.propietarioId === accountId() ? 'Recibida de ' + request.solicitante : 'Enviada' }} · {{ request.estado.toLowerCase() }} · {{ request.fechaSolicitud | date:'dd/MM/yyyy' }}</p>
         <p>{{ request.mensaje }}</p>
+        <!-- Solo las pendientes muestran acciones según el participante. -->
         @if (request.estado === 'PENDIENTE') {
           <div class="row">
             @if (request.propietarioId === accountId()) {
@@ -35,7 +37,9 @@
       <article class="activity-item">
         <h3><a [routerLink]="['/publicaciones', delivery.publicacionId]">{{ delivery.titulo }}</a></h3>
         <p>{{ delivery.propietario }} entrega a {{ delivery.receptor }} · {{ delivery.estado.toLowerCase() }}</p>
+        <!-- DatePipe formatea fecha y hora si ya existe una entrega real. -->
         @if (delivery.fechaEntrega) { <p>Entregada el {{ delivery.fechaEntrega | date:'dd/MM/yyyy HH:mm' }}</p> }
+        <!-- Solo el propietario ve el botón para confirmar una entrega pendiente. -->
         @if (delivery.propietarioId === accountId() && delivery.estado === 'PENDIENTE') {
           <button type="button" [disabled]="state.busy()" (click)="confirm(delivery)">Confirmar entrega</button>
         }

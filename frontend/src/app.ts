@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Api } from './api';
 
+// Componente raíz con navegación y salida para la vista activa.
 @Component({
   selector: 'app-root',
   imports: [RouterLink, RouterOutlet],
@@ -24,6 +25,7 @@ export class App {
   readonly api = inject(Api);
   private readonly router = inject(Router);
 
+  // Elimina la sesión y vuelve al catálogo.
   logout() {
     this.api.setSession(null);
     void this.router.navigateByUrl('/');

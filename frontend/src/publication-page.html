@@ -2,12 +2,14 @@
 @if (state.busy()) { <p role="status">Procesando…</p> }
 @if (state.error()) { <p class="error" role="alert">{{ state.error() }}</p> }
 @if (state.success() || (saved && !state.error())) { <p class="success" role="status">{{ state.success() || 'Publicación guardada.' }}</p> }
+<!-- Muestra la ficha cuando el artículo ya está cargado. -->
 @if (item(); as publication) {
   <section class="intro"><h1>{{ publication.titulo }}</h1></section>
   <section class="panel">
     <p>{{ publication.categoria }} · {{ publication.modalidad === 'DONACION' ? 'Donación' : 'Intercambio' }} · {{ publication.estado.toLowerCase() }}</p>
     <p>{{ publication.descripcion }}</p>
     <p class="muted">{{ publication.propietario }} · {{ publication.fechaPublicacion | date:'dd/MM/yyyy' }}</p>
+    <!-- El permiso calculado controla los botones de editar y cancelar. -->
     @if (canEdit()) {
       <div class="row">
         <a class="button" [routerLink]="['/publicaciones', publication.id, 'editar']">Editar publicación</a>
@@ -15,12 +17,15 @@
       </div>
     }
   </section>
+  <!-- Solo un artículo disponible permite nuevas solicitudes. -->
   @if (publication.estado === 'DISPONIBLE') {
     @if (api.session(); as current) {
       @if (current.usuario.id !== publication.usuarioId) {
+        <!-- Si ya hay una pendiente, enlaza a Mi actividad en lugar del formulario. -->
         @if (requested()) {
           <p>Ya tienes una solicitud pendiente. <a routerLink="/actividad">Ver mi actividad</a></p>
         } @else {
+          <!-- Llama a ask al enviar y valida el largo del mensaje. -->
           <form #request="ngForm" class="panel stack narrow" (ngSubmit)="ask()">
             <h2>Solicitar artículo</h2>
             <label>Mensaje al propietario <textarea name="mensaje" [(ngModel)]="mensaje" rows="3" required minlength="3" maxlength="500"></textarea></label>
