@@ -8,6 +8,7 @@ import { createApp } from '../src/app.mjs';
 import { openDatabase } from '../src/db.mjs';
 
 test('Express ejecuta el flujo de dos solicitudes y conserva la entrega al reabrir la base', async t => {
+  // Usa un archivo temporal para comprobar persistencia.
   const folder = mkdtempSync(join(tmpdir(), 'reuse-campus-test-'));
   const filename = join(folder, 'campus.sqlite');
   const secret = 'solo-para-pruebas-locales-de-reuse-campus';
@@ -26,6 +27,7 @@ test('Express ejecuta el flujo de dos solicitudes y conserva la entrega al reabr
     const result = await api.post('/api/auth/login').send({ correo, password }).expect(200);
     return 'Bearer ' + result.body.token;
   }
+  // Simula tres cuentas con sesiones independientes.
   const owner = await signUp('Ana');
   const firstGuest = await signUp('Bruno');
   const secondGuest = await signUp('Camila');
@@ -38,6 +40,7 @@ test('Express ejecuta el flujo de dos solicitudes y conserva la entrega al reabr
   const first = (await request(firstGuest).expect(201)).body;
   const second = (await request(secondGuest).expect(201)).body;
   await request(firstGuest).expect(409);
+  // Prueba permisos, aceptación y rechazo de la otra solicitud.
   const decide = (id, token) => api.patch('/api/solicitudes/' + id).set('Authorization', token).send({ estado: 'ACEPTADA' });
   await decide(first.id, firstGuest).expect(403);
   await decide(first.id, owner).expect(200);
@@ -48,6 +51,7 @@ test('Express ejecuta el flujo de dos solicitudes y conserva la entrega al reabr
   await request(secondGuest).expect(409);
   const [delivery] = (await api.get('/api/entregas').set('Authorization', firstGuest).expect(200)).body;
   assert.equal(delivery.estado, 'PENDIENTE');
+  // Verifica quién confirma una entrega y qué pasa al repetirla.
   const complete = token => api.patch('/api/entregas/' + delivery.id).set('Authorization', token).send({ estado: 'COMPLETADA' });
   await complete(secondGuest).expect(403);
   await complete(owner).expect(200);
@@ -55,6 +59,7 @@ test('Express ejecuta el flujo de dos solicitudes y conserva la entrega al reabr
 
   db.close();
   db = null;
+  // Reabre el mismo archivo para verificar que se conservaron los estados.
   db = openDatabase(filename);
   api = http(createApp(db, { secret }));
   assert.equal((await api.get(path).expect(200)).body.estado, 'ENTREGADA');

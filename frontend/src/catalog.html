@@ -3,9 +3,11 @@
     <h1>Artículos del campus</h1>
     <p>Encuentra libros, materiales y accesorios para recibir o intercambiar.</p>
   </div>
+  <!-- El acceso a publicar se muestra al iniciar sesión. -->
   @if (api.session()) { <a class="button" routerLink="/publicaciones/nueva">Publicar artículo</a> }
 </section>
 
+<!-- Los controles actualizan las señales que usa el filtro. -->
 <section class="filters" aria-label="Filtrar publicaciones">
   <label>Buscar
     <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Libro, calculadora, categoría">
@@ -20,6 +22,7 @@
   <label class="check"><input type="checkbox" [ngModel]="availableOnly()" (ngModelChange)="availableOnly.set($event)"> Solo disponibles</label>
 </section>
 
+<!-- Distingue entre carga, error con reintento y resultados. -->
 @if (loading()) {
   <p role="status">Cargando publicaciones…</p>
 } @else if (error()) {
@@ -28,6 +31,7 @@
 } @else {
   <p class="muted">{{ results().length }} publicaciones</p>
   <div class="catalog">
+    <!-- Usa el ID como clave y enlaza cada tarjeta a su detalle. -->
     @for (item of results(); track item.id) {
       <article class="listing">
         <p class="muted">{{ item.categoria }} · {{ item.modalidad === 'DONACION' ? 'Donación' : 'Intercambio' }}</p>
