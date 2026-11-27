@@ -1,0 +1,39 @@
+<section class="intro"><h1>Mi cuenta</h1></section>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@if (success()) { <p class="success" role="status">{{ success() }}</p> }
+@if (api.session(); as current) {
+  <form class="panel stack narrow" #profile="ngForm" (ngSubmit)="saveProfile()">
+    <p>{{ current.usuario.correo }} · {{ current.usuario.rol === 'ADMINISTRADOR' ? 'Administrador' : 'Usuario' }}</p>
+    <label>Nombre <input name="profileName" [(ngModel)]="profileName" required minlength="2" maxlength="100" autocomplete="name"></label>
+    <button [disabled]="busy() || profile.invalid">Actualizar perfil</button>
+  </form>
+  @if (current.usuario.rol === 'ADMINISTRADOR') {
+    <section class="panel">
+      <h2>Usuarios del campus</h2>
+      @for (user of users(); track user.id) {
+        <div class="admin-user">
+          <span>{{ user.nombre }} · {{ user.correo }} · {{ user.estado.toLowerCase() }}</span>
+          @if (user.rol === 'USUARIO') {
+            <button type="button" class="secondary" [disabled]="busy()" (click)="changeState(user)">
+              {{ user.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
+            </button>
+          }
+        </div>
+      } @empty { <p>No hay cuentas para mostrar.</p> }
+    </section>
+  }
+} @else {
+  <form class="panel stack narrow" #form="ngForm" (ngSubmit)="enter()">
+    <h2>{{ registering() ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
+    @if (registering()) {
+      <label>Nombre <input name="nombre" [(ngModel)]="nombre" required minlength="2" maxlength="100" autocomplete="name"></label>
+    }
+    <label>Correo <input name="correo" [(ngModel)]="correo" type="email" email required maxlength="180" autocomplete="username"></label>
+    <label>Contraseña <input name="password" [(ngModel)]="password" type="password" required minlength="8" maxlength="128" [autocomplete]="registering() ? 'new-password' : 'current-password'"></label>
+    <button [disabled]="busy() || form.invalid">{{ registering() ? 'Crear cuenta' : 'Ingresar' }}</button>
+    <button type="button" class="secondary" [disabled]="busy()" (click)="registering.set(!registering()); success.set(''); error.set('')">
+      {{ registering() ? 'Volver al ingreso' : 'Registrarme' }}
+    </button>
+  </form>
+}
+@if (busy()) { <p role="status">Procesando…</p> }

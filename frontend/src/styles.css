@@ -43,3 +43,5 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #996914; outline-offset: 3px; }
 .error { color: #9d251d; }
 .success { color: var(--green); }
+.narrow { max-width: 34rem; }
+.admin-user { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem; border-top: 1px solid var(--line); padding: .65rem 0; }

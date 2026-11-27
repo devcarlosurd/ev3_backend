@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Api } from './api';
 
 @Component({
   selector: 'app-root',
@@ -7,9 +8,21 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   template: `
     <header class="masthead">
       <a routerLink="/" class="wordmark">ReUse Campus</a>
-      <nav aria-label="Navegación principal"><a routerLink="/">Explorar</a></nav>
+      <nav aria-label="Navegación principal">
+        <a routerLink="/">Explorar</a>
+        <a routerLink="/cuenta">{{ api.session() ? 'Mi cuenta' : 'Ingresar' }}</a>
+        @if (api.session()) { <button class="secondary" type="button" (click)="logout()">Cerrar sesión</button> }
+      </nav>
     </header>
     <main><router-outlet /></main>
   `,
 })
-export class App {}
+export class App {
+  readonly api = inject(Api);
+  private readonly router = inject(Router);
+
+  logout() {
+    this.api.setSession(null);
+    void this.router.navigateByUrl('/');
+  }
+}

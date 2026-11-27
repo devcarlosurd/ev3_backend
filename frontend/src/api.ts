@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 export type Publication = {
@@ -14,12 +14,54 @@ export type Publication = {
   propietario: string;
 };
 
+export type Account = {
+  id: number;
+  nombre: string;
+  correo: string;
+  rol: 'USUARIO' | 'ADMINISTRADOR';
+  estado: 'ACTIVO' | 'INACTIVO';
+};
+export type Session = { token: string; usuario: Account };
+const storageKey = 'reuse-campus.session';
+
+function savedSession(): Session | null {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(storageKey) || 'null') as Session | null;
+    return session?.token && session.usuario ? session : null;
+  } catch {
+    return null;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
+  private readonly current = signal<Session | null>(savedSession());
+  readonly session = this.current.asReadonly();
+
+  setSession(value: Session | null) {
+    this.current.set(value);
+    if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
+    else sessionStorage.removeItem(storageKey);
+  }
+
+  async call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const token = this.session()?.token;
+    try {
+      return await firstValueFrom(this.http.request<T>(method, '/api' + path, {
+        body,
+        headers: token ? { Authorization: 'Bearer ' + token } : undefined,
+      }));
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401 && token && !path.startsWith('/auth/login')) {
+        if (this.session()?.token === token) this.setSession(null);
+      }
+      throw error;
+    }
+  }
 
   listPublications() {
-    return firstValueFrom(this.http.get<Publication[]>('/api/publicaciones'));
+    return this.call<Publication[]>('GET', '/publicaciones');
   }
 }
 

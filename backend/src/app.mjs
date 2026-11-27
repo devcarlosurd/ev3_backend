@@ -3,6 +3,7 @@ import { HttpError, id } from './errors.mjs';
 import { findPublication, listPublications } from './publications.mjs';
 import { createAuth } from './auth.mjs';
 import { addPublicationActions } from './publication-actions.mjs';
+import { addUsers } from './users.mjs';
 
 export function createApp(db, { secret = process.env.JWT_SECRET } = {}) {
   const app = express();
@@ -18,6 +19,7 @@ export function createApp(db, { secret = process.env.JWT_SECRET } = {}) {
   api.get('/auth/perfil', auth.required, auth.profile);
   api.patch('/auth/perfil', auth.required, auth.updateProfile);
   addPublicationActions(api, db, auth);
+  addUsers(api, db, auth);
   app.use('/api', api);
   app.use((_req, _res, next) => next(new HttpError(404, 'Ruta no encontrada.')));
   app.use((error, _req, res, _next) => {
