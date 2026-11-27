@@ -22,6 +22,29 @@ export type Account = {
   estado: 'ACTIVO' | 'INACTIVO';
 };
 export type Session = { token: string; usuario: Account };
+export type ItemRequest = {
+  id: number;
+  publicacionId: number;
+  solicitanteId: number;
+  propietarioId: number;
+  titulo: string;
+  solicitante: string;
+  mensaje: string;
+  fechaSolicitud: string;
+  estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'CANCELADA';
+};
+export type Delivery = {
+  id: number;
+  publicacionId: number;
+  propietarioId: number;
+  receptorId: number;
+  titulo: string;
+  propietario: string;
+  receptor: string;
+  fechaAcuerdo: string;
+  fechaEntrega: string | null;
+  estado: 'PENDIENTE' | 'COMPLETADA';
+};
 const storageKey = 'reuse-campus.session';
 
 function savedSession(): Session | null {

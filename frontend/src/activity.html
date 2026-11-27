@@ -1,0 +1,47 @@
+<section class="intro"><h1>Mi actividad</h1>@if (accountId()) { <a class="button" routerLink="/publicaciones/nueva">Publicar artículo</a> }</section>
+@if (state.busy()) { <p role="status">Procesando…</p> }
+@if (state.error()) { <p class="error" role="alert">{{ state.error() }}</p> }
+@if (state.success()) { <p class="success" role="status">{{ state.success() }}</p> }
+@if (accountId()) {
+  <section class="panel">
+    <h2>Mis publicaciones</h2>
+    @for (item of publications(); track item.id) {
+      <p><a [routerLink]="['/publicaciones', item.id]">{{ item.titulo }}</a> · {{ item.estado.toLowerCase() }}</p>
+    } @empty { <p>Todavía no has publicado artículos.</p> }
+  </section>
+  <section class="panel">
+    <h2>Solicitudes</h2>
+    @for (request of requests(); track request.id) {
+      <article class="activity-item">
+        <h3><a [routerLink]="['/publicaciones', request.publicacionId]">{{ request.titulo }}</a></h3>
+        <p class="muted">{{ request.propietarioId === accountId() ? 'Recibida de ' + request.solicitante : 'Enviada' }} · {{ request.estado.toLowerCase() }} · {{ request.fechaSolicitud | date:'dd/MM/yyyy' }}</p>
+        <p>{{ request.mensaje }}</p>
+        @if (request.estado === 'PENDIENTE') {
+          <div class="row">
+            @if (request.propietarioId === accountId()) {
+              <button type="button" [disabled]="state.busy()" (click)="decide(request, 'ACEPTADA')">Aceptar</button>
+              <button type="button" class="secondary" [disabled]="state.busy()" (click)="decide(request, 'RECHAZADA')">Rechazar</button>
+            } @else {
+              <button type="button" class="secondary" [disabled]="state.busy()" (click)="decide(request, 'CANCELADA')">Cancelar solicitud</button>
+            }
+          </div>
+        }
+      </article>
+    } @empty { <p>Todavía no hay solicitudes.</p> }
+  </section>
+  <section class="panel">
+    <h2>Entregas</h2>
+    @for (delivery of deliveries(); track delivery.id) {
+      <article class="activity-item">
+        <h3><a [routerLink]="['/publicaciones', delivery.publicacionId]">{{ delivery.titulo }}</a></h3>
+        <p>{{ delivery.propietario }} entrega a {{ delivery.receptor }} · {{ delivery.estado.toLowerCase() }}</p>
+        @if (delivery.fechaEntrega) { <p>Entregada el {{ delivery.fechaEntrega | date:'dd/MM/yyyy HH:mm' }}</p> }
+        @if (delivery.propietarioId === accountId() && delivery.estado === 'PENDIENTE') {
+          <button type="button" [disabled]="state.busy()" (click)="confirm(delivery)">Confirmar entrega</button>
+        }
+      </article>
+    } @empty { <p>Las entregas aparecen al aceptar una solicitud.</p> }
+  </section>
+} @else {
+  <p><a routerLink="/cuenta">Inicia sesión para ver tu actividad</a></p>
+}

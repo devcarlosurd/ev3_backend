@@ -45,3 +45,5 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .success { color: var(--green); }
 .narrow { max-width: 34rem; }
 .admin-user { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem; border-top: 1px solid var(--line); padding: .65rem 0; }
+.activity-item { margin: .8rem 0 0; padding: .8rem 0; border-top: 1px solid var(--line); }
+.activity-item h3, .activity-item p { margin: .35rem 0; }

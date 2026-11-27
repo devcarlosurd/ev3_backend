@@ -4,6 +4,7 @@ import { findPublication, listPublications } from './publications.mjs';
 import { createAuth } from './auth.mjs';
 import { addPublicationActions } from './publication-actions.mjs';
 import { addUsers } from './users.mjs';
+import { addWorkflowRoutes } from './workflow-routes.mjs';
 
 export function createApp(db, { secret = process.env.JWT_SECRET } = {}) {
   const app = express();
@@ -20,6 +21,7 @@ export function createApp(db, { secret = process.env.JWT_SECRET } = {}) {
   api.patch('/auth/perfil', auth.required, auth.updateProfile);
   addPublicationActions(api, db, auth);
   addUsers(api, db, auth);
+  addWorkflowRoutes(api, db, auth);
   app.use('/api', api);
   app.use((_req, _res, next) => next(new HttpError(404, 'Ruta no encontrada.')));
   app.use((error, _req, res, _next) => {

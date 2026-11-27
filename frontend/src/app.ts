@@ -11,7 +11,10 @@ import { Api } from './api';
       <nav aria-label="Navegación principal">
         <a routerLink="/">Explorar</a>
         <a routerLink="/cuenta">{{ api.session() ? 'Mi cuenta' : 'Ingresar' }}</a>
-        @if (api.session()) { <button class="secondary" type="button" (click)="logout()">Cerrar sesión</button> }
+        @if (api.session()) {
+          <a routerLink="/actividad">Mi actividad</a>
+          <button class="secondary" type="button" (click)="logout()">Cerrar sesión</button>
+        }
       </nav>
     </header>
     <main><router-outlet /></main>

@@ -1,13 +1,14 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Api, Publication, message } from './api';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './catalog.html',
 })
 export class Catalog implements OnInit {
-  private readonly api = inject(Api);
+  readonly api = inject(Api);
   readonly items = signal<Publication[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');

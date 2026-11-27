@@ -1,0 +1,39 @@
+<p><a routerLink="/">Volver al catálogo</a></p>
+@if (state.busy()) { <p role="status">Procesando…</p> }
+@if (state.error()) { <p class="error" role="alert">{{ state.error() }}</p> }
+@if (state.success() || (saved && !state.error())) { <p class="success" role="status">{{ state.success() || 'Publicación guardada.' }}</p> }
+@if (item(); as publication) {
+  <section class="intro"><h1>{{ publication.titulo }}</h1></section>
+  <section class="panel">
+    <p>{{ publication.categoria }} · {{ publication.modalidad === 'DONACION' ? 'Donación' : 'Intercambio' }} · {{ publication.estado.toLowerCase() }}</p>
+    <p>{{ publication.descripcion }}</p>
+    <p class="muted">{{ publication.propietario }} · {{ publication.fechaPublicacion | date:'dd/MM/yyyy' }}</p>
+    @if (canEdit()) {
+      <div class="row">
+        <a class="button" [routerLink]="['/publicaciones', publication.id, 'editar']">Editar publicación</a>
+        <button class="secondary" type="button" [disabled]="state.busy()" (click)="cancel()">Cancelar publicación</button>
+      </div>
+    }
+  </section>
+  @if (publication.estado === 'DISPONIBLE') {
+    @if (api.session(); as current) {
+      @if (current.usuario.id !== publication.usuarioId) {
+        @if (requested()) {
+          <p>Ya tienes una solicitud pendiente. <a routerLink="/actividad">Ver mi actividad</a></p>
+        } @else {
+          <form #request="ngForm" class="panel stack narrow" (ngSubmit)="ask()">
+            <h2>Solicitar artículo</h2>
+            <label>Mensaje al propietario <textarea name="mensaje" [(ngModel)]="mensaje" rows="3" required minlength="3" maxlength="500"></textarea></label>
+            <button [disabled]="state.busy() || request.invalid">Enviar solicitud</button>
+          </form>
+        }
+      } @else {
+        <p><a routerLink="/actividad">Revisar solicitudes recibidas</a></p>
+      }
+    } @else {
+      <p><a routerLink="/cuenta">Inicia sesión para solicitar este artículo</a></p>
+    }
+  } @else {
+    <p>Esta publicación ya no recibe solicitudes.</p>
+  }
+}

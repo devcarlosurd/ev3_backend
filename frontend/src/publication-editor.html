@@ -1,0 +1,17 @@
+<section class="intro"><h1>{{ id ? 'Editar artículo' : 'Publicar un artículo' }}</h1></section>
+<a [routerLink]="id ? ['/publicaciones', id] : ['/']">Volver</a>
+@if (state.error()) { <p class="error" role="alert">{{ state.error() }}</p> }
+@if (state.busy()) { <p role="status">Procesando…</p> }
+@if (ready()) {
+  <form class="panel stack narrow" #edit="ngForm" (ngSubmit)="save()">
+    <label>Título <input name="titulo" [(ngModel)]="form.titulo" minlength="3" maxlength="100" required></label>
+    <label>Descripción <textarea name="descripcion" [(ngModel)]="form.descripcion" minlength="5" maxlength="1000" rows="4" required></textarea></label>
+    <label>Categoría <input name="categoria" [(ngModel)]="form.categoria" minlength="2" maxlength="60" required></label>
+    <label>Modalidad
+      <select name="modalidad" [(ngModel)]="form.modalidad" required>
+        <option value="DONACION">Donación</option><option value="INTERCAMBIO">Intercambio</option>
+      </select>
+    </label>
+    <button [disabled]="edit.invalid || state.busy()">{{ id ? 'Guardar cambios' : 'Publicar' }}</button>
+  </form>
+}

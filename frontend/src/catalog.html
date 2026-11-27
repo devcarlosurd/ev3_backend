@@ -3,6 +3,7 @@
     <h1>Artículos del campus</h1>
     <p>Encuentra libros, materiales y accesorios para recibir o intercambiar.</p>
   </div>
+  @if (api.session()) { <a class="button" routerLink="/publicaciones/nueva">Publicar artículo</a> }
 </section>
 
 <section class="filters" aria-label="Filtrar publicaciones">
@@ -30,7 +31,7 @@
     @for (item of results(); track item.id) {
       <article class="listing">
         <p class="muted">{{ item.categoria }} · {{ item.modalidad === 'DONACION' ? 'Donación' : 'Intercambio' }}</p>
-        <h2>{{ item.titulo }}</h2>
+        <h2><a [routerLink]="['/publicaciones', item.id]">{{ item.titulo }}</a></h2>
         <p>{{ item.descripcion }}</p>
         <p class="muted">{{ item.propietario }} · {{ item.estado.toLowerCase() }}</p>
       </article>
