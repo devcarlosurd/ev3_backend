@@ -52,3 +52,23 @@ export function cancelRequest(db, requestId, actorId) {
     return findRequest(db, requestId);
   });
 }
+
+export function decideRequest(db, requestId, actorId, state) {
+  if (state !== 'ACEPTADA' && state !== 'RECHAZADA') throw new HttpError(400, 'Indica si aceptas o rechazas la solicitud.');
+  return transaction(db, () => {
+    const request = findRequest(db, requestId);
+    if (request.propietarioId !== actorId) throw new HttpError(403, 'Solo el propietario puede decidir sobre esta solicitud.');
+    if (request.estado !== 'PENDIENTE' || request.estadoPublicacion !== 'DISPONIBLE') {
+      throw new HttpError(409, 'La solicitud o la publicación ya cambió de estado.');
+    }
+    db.prepare('UPDATE solicitudes SET estado = ? WHERE id = ?').run(state, requestId);
+    if (state === 'ACEPTADA') {
+      db.prepare("UPDATE publicaciones SET estado = 'RESERVADA' WHERE id = ?").run(request.publicacionId);
+      db.prepare("UPDATE solicitudes SET estado = 'RECHAZADA' WHERE publicacionId = ? AND estado = 'PENDIENTE'")
+        .run(request.publicacionId);
+      db.prepare('INSERT INTO entregas(publicacionId, solicitudId, propietarioId, receptorId) VALUES (?, ?, ?, ?)')
+        .run(request.publicacionId, requestId, actorId, request.solicitanteId);
+    }
+    return findRequest(db, requestId);
+  });
+}
