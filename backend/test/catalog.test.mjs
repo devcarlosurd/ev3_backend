@@ -12,7 +12,7 @@ test('el catálogo devuelve relaciones y distingue IDs inválidos e inexistentes
     INSERT INTO publicaciones(titulo, descripcion, categoria, modalidad, usuarioId)
     VALUES ('Cálculo', 'Libro usado', 'Libros', 'DONACION', 1);
   `);
-  const client = http(createApp(db));
+  const client = http(createApp(db, { secret: 'solo-para-pruebas-locales-de-reuse-campus' }));
   const list = await client.get('/api/publicaciones').expect(200);
   assert.equal(list.body[0].propietario, 'Ana');
   await client.get('/api/publicaciones/1').expect(200);
